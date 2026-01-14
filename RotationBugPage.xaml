@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:MauiApp2"
+             x:Class="MauiApp2.RotationBugPage"
+             x:DataType="local:RotationBugPageViewModel"
+             BackgroundColor="Transparent">
+    
+    <Grid SafeAreaEdges="None" RowDefinitions="*" ColumnDefinitions="*">
+        
+        <!-- Backdrop Layer -->
+        <Grid SafeAreaEdges="None" 
+              x:Name="BackdropLayer"
+              Grid.Row="0" Grid.Column="0">
+            <BoxView BackgroundColor="Black" Opacity="0.7" />
+        </Grid>
+        
+        <!-- Content Layer -->
+        <Grid x:Name="ContentLayer"
+              SafeAreaEdges="None"
+              Grid.Row="0" 
+              Grid.Column="0">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBackdropTapped"/>
+            </Grid.GestureRecognizers>
+            
+            <!-- 
+            ===============================================================================
+            BUG REPRODUCTION: Rotated Border positioned incorrectly on Android
+            ===============================================================================
+            
+            ISSUE: When a Border has BOTH Rotation AND HorizontalOptions="Start"/"End" 
+            set on initial load, Android positions it incorrectly (partially off-screen
+            and shadow decupling). iOS works correctly.
+            
+            CURRENT STATE (BUG VISIBLE):
+            - HorizontalOptions="Start" 
+            - Rotation="-90"
+            
+            TO FIX THE BUG - Change to:
+            - HorizontalOptions="Center"
+            - Rotation="0"
+            
+            Then in code-behind (OnAppearing), AFTER layout completes:
+                await Task.Delay(100);
+                BadgeBox.HorizontalOptions = LayoutOptions.Start;
+                BadgeBox.Rotation = -90;
+                // Now calculate TranslationX offset
+            
+            This workaround ensures the element is positioned correctly BEFORE rotation.
+            ===============================================================================
+            -->
+            <Border x:Name="BadgeBox"
+                    BackgroundColor="White"
+                    StrokeThickness="1"
+                    Stroke="Gray"
+                    Padding="0"
+                    HorizontalOptions="Start"
+                    VerticalOptions="Center"
+                    Rotation="-90">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8"/>
+                </Border.StrokeShape>
+                
+                <!-- CRITICAL: Shadow might trigger the rotation bug -->
+                <Border.Shadow>
+                    <Shadow Brush="Black" Opacity="0.4" Radius="16" Offset="0,8"/>
+                </Border.Shadow>
+                
+                <!-- CHANGED: Complex content structure like main app -->
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <!-- Fake Barcode Image with fixed size -->
+                    <BoxView x:Name="FakeBarcodeImage"
+                             Color="Black"
+                             HeightRequest="90"
+                             WidthRequest="240"
+                             HorizontalOptions="Center"/>
+                    
+                    <!-- Badge Code Text -->
+                    <Label x:Name="BadgeLabel"
+                           Text="Badge"
+                           FontSize="12"
+                           HorizontalTextAlignment="Center"
+                           HorizontalOptions="Center"
+                           Margin="0,0,0,4"
+                           TextColor="Black"/>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+        
+        <!-- Control Buttons Layer (separate, overlaid on top) -->
+        <Grid Grid.Row="0" Grid.Column="0"
+              SafeAreaEdges="None"
+              InputTransparent="False">
+            <VerticalStackLayout VerticalOptions="End" 
+                                 HorizontalOptions="Center"
+                                 Margin="20"
+                                 Spacing="10"
+                                 BackgroundColor="#DD000000"
+                                 Padding="15">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                    <Button Text="Top Left" 
+                            Grid.Row="0" Grid.Column="0"
+                            Clicked="OnTopLeftClicked"
+                            BackgroundColor="DarkSlateGray"
+                            FontSize="11"/>
+                    <Button Text="Top Right" 
+                            Grid.Row="0" Grid.Column="1"
+                            Clicked="OnTopRightClicked"
+                            BackgroundColor="DarkSlateGray"
+                            FontSize="11"/>
+                    <Button Text="Center Left (-90°)" 
+                            Grid.Row="1" Grid.Column="0"
+                            Clicked="OnCenterLeftClicked"
+                            BackgroundColor="Red"
+                            FontSize="11"/>
+                    <Button Text="Center Right (90°)" 
+                            Grid.Row="1" Grid.Column="1"
+                            Clicked="OnCenterRightClicked"
+                            BackgroundColor="Blue"
+                            FontSize="11"/>
+                    <Button Text="Bottom Left" 
+                            Grid.Row="2" Grid.Column="0"
+                            Clicked="OnBottomLeftClicked"
+                            BackgroundColor="DarkSlateGray"
+                            FontSize="11"/>
+                    <Button Text="Bottom Right" 
+                            Grid.Row="2" Grid.Column="1"
+                            Clicked="OnBottomRightClicked"
+                            BackgroundColor="DarkSlateGray"
+                            FontSize="11"/>
+                </Grid>
+                
+                <Button Text="Close" 
+                        BackgroundColor="Gray"
+                        Clicked="OnCloseClicked"
+                        FontSize="11"/>
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+
+</ContentPage>

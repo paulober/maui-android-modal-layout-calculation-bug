@@ -156,7 +156,7 @@ public partial class RotationBugPage : ContentPage
 
         if (BadgeBox.Rotation == -90) // CenterLeft
         {
-            // CRITICAL: Set directly on BadgeBox, NOT on ViewModel (like main app)
+            // CRITICAL: Set directly on BadgeBox, NOT on ViewModel
             BadgeBox.TranslationX = -offset;
             BadgeBox.TranslationY = 0;
             Debug.WriteLine($"[RotationBug] CenterLeft - Offset: {offset:F2}, Setting BadgeBox.TranslationX: {-offset:F2}");
@@ -166,7 +166,7 @@ public partial class RotationBugPage : ContentPage
         }
         else if (BadgeBox.Rotation == 90) // CenterRight
         {
-            // CRITICAL: Set directly on BadgeBox, NOT on ViewModel (like main app)
+            // CRITICAL: Set directly on BadgeBox, NOT on ViewModel
             BadgeBox.TranslationX = offset;
             BadgeBox.TranslationY = 0;
             Debug.WriteLine($"[RotationBug] CenterRight - Offset: {offset:F2}, Setting BadgeBox.TranslationX: {offset:F2}");
